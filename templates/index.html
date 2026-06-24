@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estimador de Precio - Toyota Corolla</title>
+    <script>
+        // Esta funcion se ejecuta cuando el usuario envia el formulario
+        function predecirPrecio(event) {
+            event.preventDefault();
+
+            // Tomar los valores escritos en cada campo
+            const age = document.getElementById('Age').value;
+            const km = document.getElementById('KM').value;
+            const weight = document.getElementById('Weight').value;
+            const hp = document.getElementById('HP').value;
+            const cc = document.getElementById('CC').value;
+
+            // Enviar los datos a la ruta /predecir del servidor
+            fetch('/predecir', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `Age=${age}&KM=${km}&Weight=${weight}&HP=${hp}&CC=${cc}`,
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById('resultado').innerText = 'Error: ' + data.error;
+                } else {
+                    document.getElementById('resultado').innerText =
+                        'Precio estimado: ' + data.precio + ' \u20AC';
+                }
+            })
+            .catch(error => {
+                document.getElementById('resultado').innerText = 'Error en la solicitud.';
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</head>
+<body>
+    <h1>Estimador de Precio - Toyota Corolla</h1>
+
+    <form id="formulario" onsubmit="predecirPrecio(event)">
+        <label for="Age">Antig&uuml;edad (meses):</label>
+        <input type="number" id="Age" name="Age" step="any" required><br><br>
+
+        <label for="KM">Kilometraje (KM):</label>
+        <input type="number" id="KM" name="KM" step="any" required><br><br>
+
+        <label for="Weight">Peso (kg):</label>
+        <input type="number" id="Weight" name="Weight" step="any" required><br><br>
+
+        <label for="HP">Potencia (HP):</label>
+        <input type="number" id="HP" name="HP" step="any" required><br><br>
+
+        <label for="CC">Cilindrada (CC):</label>
+        <input type="number" id="CC" name="CC" step="any" required><br><br>
+
+        <input type="submit" value="Estimar precio">
+    </form>
+
+    <p id="resultado"></p>
+</body>
+</html>

@@ -2,65 +2,287 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Estimador de Precio - Toyota Corolla</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimador de Precio · Toyota Corolla</title>
+    <style>
+        /* ---- Paleta y variables ---- */
+        :root {
+            --slate: #0f172a;
+            --slate-soft: #1e293b;
+            --gris-texto: #475569;
+            --gris-borde: #d8dee9;
+            --gris-campo: #f8fafc;
+            --ambar: #f59e0b;
+            --ambar-fuerte: #d97706;
+            --blanco: #ffffff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--slate);
+            background: linear-gradient(160deg, #eef2f7 0%, #dde5ee 100%);
+        }
+
+        .tarjeta {
+            width: 100%;
+            max-width: 480px;
+            background: var(--blanco);
+            border-radius: 18px;
+            box-shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.35);
+            overflow: hidden;
+        }
+
+        /* ---- Encabezado ---- */
+        .encabezado {
+            padding: 28px 30px 22px;
+            border-bottom: 1px solid var(--gris-borde);
+        }
+        .encabezado h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .encabezado p {
+            margin: 6px 0 0;
+            font-size: 0.85rem;
+            color: var(--gris-texto);
+        }
+
+        /* ---- Botones de ejemplo (chips) ---- */
+        .cuerpo { padding: 24px 30px 30px; }
+
+        .etiqueta-seccion {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gris-texto);
+            margin-bottom: 10px;
+        }
+        .ejemplos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .chip {
+            flex: 1 1 auto;
+            padding: 9px 12px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--slate);
+            background: var(--blanco);
+            border: 1px solid var(--gris-borde);
+            border-radius: 9px;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .chip:hover { border-color: var(--ambar); background: #fffbeb; }
+        .chip:focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; }
+
+        /* ---- Formulario ---- */
+        .campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .campo { display: flex; flex-direction: column; min-width: 0; }
+        .campo.ancho-completo { grid-column: 1 / -1; }
+
+        .campo label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--slate-soft);
+        }
+        .campo input {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 0.95rem;
+            color: var(--slate);
+            background: var(--gris-campo);
+            border: 1px solid var(--gris-borde);
+            border-radius: 9px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .campo input:focus {
+            outline: none;
+            border-color: var(--ambar);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+            background: var(--blanco);
+        }
+
+        .boton-estimar {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--blanco);
+            background: var(--slate);
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.05s;
+        }
+        .boton-estimar:hover { background: var(--slate-soft); }
+        .boton-estimar:active { transform: translateY(1px); }
+        .boton-estimar:focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; }
+
+        /* ---- Panel de resultado (estilo tablero) ---- */
+        .resultado {
+            margin-top: 24px;
+            padding: 22px;
+            text-align: center;
+            background: var(--slate);
+            border-radius: 13px;
+        }
+        .resultado .titulo-resultado {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .resultado .precio {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--ambar);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+        .resultado .precio.error {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #fca5a5;
+        }
+        .resultado .precio.cargando { color: #cbd5e1; font-size: 1.3rem; }
+
+        @media (max-width: 420px) {
+            .campos { grid-template-columns: 1fr; }
+            .encabezado, .cuerpo { padding-left: 22px; padding-right: 22px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tarjeta">
+        <div class="encabezado">
+            <h1>Estimador de precio</h1>
+            <p>Toyota Corolla &middot; Modelo Random Forest (R&sup2; = 0.85)</p>
+        </div>
+
+        <div class="cuerpo">
+            <!-- Botones que cargan datos de ejemplo en el formulario -->
+            <div class="etiqueta-seccion">Datos de ejemplo</div>
+            <div class="ejemplos">
+                <button type="button" class="chip" onclick="cargarEjemplo(18, 22000, 1120, 110, 1600)">Seminuevo</button>
+                <button type="button" class="chip" onclick="cargarEjemplo(55, 75000, 1065, 97, 1400)">Uso moderado</button>
+                <button type="button" class="chip" onclick="cargarEjemplo(75, 160000, 1050, 86, 1300)">M&aacute;s usado</button>
+            </div>
+
+            <!-- Formulario con los 5 campos del modelo -->
+            <form id="formulario" onsubmit="predecirPrecio(event)">
+                <div class="campos">
+                    <div class="campo">
+                        <label for="Age">Antig&uuml;edad (meses)</label>
+                        <input type="number" id="Age" name="Age" step="any" required>
+                    </div>
+                    <div class="campo">
+                        <label for="KM">Kilometraje (KM)</label>
+                        <input type="number" id="KM" name="KM" step="any" required>
+                    </div>
+                    <div class="campo">
+                        <label for="Weight">Peso (kg)</label>
+                        <input type="number" id="Weight" name="Weight" step="any" required>
+                    </div>
+                    <div class="campo">
+                        <label for="HP">Potencia (HP)</label>
+                        <input type="number" id="HP" name="HP" step="any" required>
+                    </div>
+                    <div class="campo ancho-completo">
+                        <label for="CC">Cilindrada (CC)</label>
+                        <input type="number" id="CC" name="CC" step="any" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="boton-estimar">Estimar precio</button>
+            </form>
+
+            <!-- Panel donde se muestra el precio estimado -->
+            <div class="resultado">
+                <div class="titulo-resultado">Precio estimado</div>
+                <div class="precio" id="resultado">&mdash;</div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Esta funcion se ejecuta cuando el usuario envia el formulario
+        // Carga valores de ejemplo en los campos del formulario
+        function cargarEjemplo(age, km, weight, hp, cc) {
+            document.getElementById('Age').value = age;
+            document.getElementById('KM').value = km;
+            document.getElementById('Weight').value = weight;
+            document.getElementById('HP').value = hp;
+            document.getElementById('CC').value = cc;
+        }
+
+        // Al abrir la pagina, dejamos cargado un ejemplo para poder probar de inmediato
+        cargarEjemplo(55, 75000, 1065, 97, 1400);
+
+        // Envia los datos al servidor y muestra el precio
         function predecirPrecio(event) {
             event.preventDefault();
 
-            // Tomar los valores escritos en cada campo
+            const caja = document.getElementById('resultado');
+            caja.className = 'precio cargando';
+            caja.innerText = 'Calculando...';
+
             const age = document.getElementById('Age').value;
             const km = document.getElementById('KM').value;
             const weight = document.getElementById('Weight').value;
             const hp = document.getElementById('HP').value;
             const cc = document.getElementById('CC').value;
 
-            // Enviar los datos a la ruta /predecir del servidor
             fetch('/predecir', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `Age=${age}&KM=${km}&Weight=${weight}&HP=${hp}&CC=${cc}`,
             })
             .then(response => response.json())
             .then(data => {
                 if (data.error) {
-                    document.getElementById('resultado').innerText = 'Error: ' + data.error;
+                    caja.className = 'precio error';
+                    caja.innerText = 'Error: ' + data.error;
                 } else {
-                    document.getElementById('resultado').innerText =
-                        'Precio estimado: ' + data.precio + ' \u20AC';
+                    // Formato con separador de miles y simbolo de euro
+                    const precioFormateado = Number(data.precio).toLocaleString('es-ES', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                    caja.className = 'precio';
+                    caja.innerText = precioFormateado + ' \u20AC';
                 }
             })
             .catch(error => {
-                document.getElementById('resultado').innerText = 'Error en la solicitud.';
+                caja.className = 'precio error';
+                caja.innerText = 'Error en la solicitud.';
                 console.error('Error:', error);
             });
         }
     </script>
-</head>
-<body>
-    <h1>Estimador de Precio - Toyota Corolla</h1>
-
-    <form id="formulario" onsubmit="predecirPrecio(event)">
-        <label for="Age">Antig&uuml;edad (meses):</label>
-        <input type="number" id="Age" name="Age" step="any" required><br><br>
-
-        <label for="KM">Kilometraje (KM):</label>
-        <input type="number" id="KM" name="KM" step="any" required><br><br>
-
-        <label for="Weight">Peso (kg):</label>
-        <input type="number" id="Weight" name="Weight" step="any" required><br><br>
-
-        <label for="HP">Potencia (HP):</label>
-        <input type="number" id="HP" name="HP" step="any" required><br><br>
-
-        <label for="CC">Cilindrada (CC):</label>
-        <input type="number" id="CC" name="CC" step="any" required><br><br>
-
-        <input type="submit" value="Estimar precio">
-    </form>
-
-    <p id="resultado"></p>
 </body>
 </html>
